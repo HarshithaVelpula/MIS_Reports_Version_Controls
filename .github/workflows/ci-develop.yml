@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [develop]
 
-premissions:
+permissions:
   contents: read
 
 concurrency:
