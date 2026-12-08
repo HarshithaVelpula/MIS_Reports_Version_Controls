@@ -79,6 +79,7 @@ jobs:
         run: |
           test -s dist/index.html
           echo "$GITHUB_SHA" > dist/version.txt
+          echo "$GITHUB_SHA" > middleware/version.txt
 
       - name: Set up SSH
         env:
@@ -184,7 +185,11 @@ jobs:
           if [ "$deployed" != "$GITHUB_SHA" ]; then
             echo "::error::Version mismatch: server has $deployed, expected $GITHUB_SHA"; exit 1
           fi
-          echo "Deployed $deployed to $url" >> "$GITHUB_STEP_SUMMARY"
+          backend=$(ssh -F "$SSH_CONFIG" testserver "cat /var/www/mis/middleware/version.txt")
+          if [ "$backend" != "$GITHUB_SHA" ]; then
+            echo "::error::Backend version mismatch: server has $backend, expected $GITHUB_SHA"; exit 1
+          fi
+          echo "Deployed $deployed to $url (frontend and backend)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Simulate failure (rollback test)
         if: ${{ inputs.simulate_failure }}
